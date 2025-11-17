@@ -248,7 +248,7 @@
 This tool helps fans figure out where to stand around the round stage on Radiohead’s 2025 tour to see as many favorite songs as possible from the best angle. It’s built around four main positions Thom moves between (Thom 1, Thom 2, Jonny, All Around), with each song having its own ideal side and not every song appearing at every show. Actually there is no perfect position for "All around" songs - Thom moves around the stage here and there all the time.
 The page brings all of that information together in one place and, taking the rotating setlists into account, shows in which part of the venue you have the best chance of fully enjoying the specific tracks that matter most to you.
 <br /><br />
-      To use this tool, first tick the setlists that have already been played in your city, then choose your favorite songs in the table (or quickly highlight tracks by stage position using the “Toggle favorites – Thom 1 / Thom 2 / Johnny / All Around” buttons). After that, click “Calculate preferred position”: the app will recalculate the chances of hearing each song on the remaining nights and show which position (Thom 1, Thom 2, Johnny or All Around) gives you the highest overall probability of seeing your favorite tracks as full performances.
+      To use this tool, first tick the setlists that have already been played in your city, then choose your favorite songs in the table. After that, click “Calculate preferred position”: the app will recalculate the chances of hearing each song on the remaining nights and show which position (Thom 1, Thom 2, Johnny or All Around) gives you the highest overall probability of seeing your favorite tracks as full performances.
 <br /><br />
 The arena diagram and the labels Thom 1 / Jonny / Thom 2 / Ed at the top of the page help you match that recommended position to the actual sectors in the venue, so you can decide where in the crowd you should aim to stand.
     </p>
@@ -285,52 +285,11 @@ The arena diagram and the labels Thom 1 / Jonny / Thom 2 / Ed at the top of the 
 
     <h2>2. Favorite songs and quick selection</h2>
     <p style="font-size:12px; opacity:0.8;">
-      Mark your favorite songs in the table below, or use the quick buttons to select songs by stage position.
+      Mark your favorite songs in the table below
     </p>
-    <div>
-      <button class="btn secondary" data-select-pos="Thom 1">Toggle favorites – Thom 1</button>
-      <button class="btn secondary" data-select-pos="Thom 2">Toggle favorites – Thom 2</button>
-      <button class="btn secondary" data-select-pos="Jonny">Toggle favorites – Jonny</button>
-      <button class="btn secondary" data-select-pos="All Around">Toggle favorites – All Around</button>
-      <button class="btn secondary" id="clearFavorites">Clear all favorites</button>
-    </div>
-
-    <button class="btn" id="calculateBtn">Calculate preferred position</button>
-    <div id="preferredPosition"></div>
-    <div id="scores"></div>
-
-    <div class="filters">
-      <strong>Filters:</strong>
-      <label>
-        Album/Single:
-        <select id="albumFilter">
-          <option value="all">All releases</option>
-          <option value="The Bends">The Bends</option>
-          <option value="OK Computer">OK Computer</option>
-          <option value="Kid A / Amnesiac">Kid A / Amnesiac</option>
-          <option value="Hail to the Thief">Hail to the Thief</option>
-          <option value="In Rainbows">In Rainbows</option>
-          <option value="The King of Limbs">The King of Limbs</option>
-          <option value="A Moon Shaped Pool">A Moon Shaped Pool</option>
-          <option value="The Daily Mail / Staircase">The Daily Mail / Staircase</option>
-        </select>
-      </label>
-      <label>
-        Position:
-        <select id="positionFilter">
-          <option value="all">All positions</option>
-          <option value="Thom 1">Thom 1</option>
-          <option value="Thom 2">Thom 2</option>
-          <option value="Jonny">Jonny</option>
-          <option value="All Around">All Around</option>
-        </select>
-      </label>
-    </div>
-  </div>
-
-  <h2>3. Songs, positions and probabilities</h2>
+  
   <p class="arena-caption">
-        Click column titles to sort songs by Album, Position, Probabilities and Appearances
+        (You can click column titles to sort songs by Album, Position, Probabilities and Appearances)
       </p>
   <div class="table-wrapper">
     <table id="songsTable">
@@ -347,6 +306,18 @@ The arena diagram and the labels Thom 1 / Jonny / Thom 2 / Ed at the top of the 
       </thead>
       <tbody></tbody>
     </table>
+  </div>
+  <div>
+      <button class="btn secondary" id="clearFavorites">Clear all favorites</button>
+    </div>
+  <br/><br/>
+<h2>4. Calculate your preferred position</h2>
+ 
+
+    <button class="btn" id="calculateBtn">Go!</button>
+    <div id="preferredPosition"></div>
+    <div id="scores"></div>
+
   </div>
 
 <script>
@@ -854,25 +825,25 @@ The arena diagram and the labels Thom 1 / Jonny / Thom 2 / Ed at the top of the 
     });
   }
 
-  // ---------- Filters ----------
+  // // ---------- Filters ----------
 
-  function applyFilters() {
-    const albumFilter = document.getElementById("albumFilter").value;
-    const positionFilter = document.getElementById("positionFilter").value;
+  // function applyFilters() {
+  //   const albumFilter = document.getElementById("albumFilter").value;
+  //   const positionFilter = document.getElementById("positionFilter").value;
 
-    allSongs.forEach(song => {
-      const rowObj = songRows[song];
-      if (!rowObj) return;
-      const album = songAlbum[song] || "Singles / other";
-      const pos = songPositions[song] || "Unknown";
+  //   allSongs.forEach(song => {
+  //     const rowObj = songRows[song];
+  //     if (!rowObj) return;
+  //     const album = songAlbum[song] || "Singles / other";
+  //     const pos = songPositions[song] || "Unknown";
 
-      let visible = true;
-      if (albumFilter !== "all" && album !== albumFilter) visible = false;
-      if (positionFilter !== "all" && pos !== positionFilter) visible = false;
+  //     let visible = true;
+  //     if (albumFilter !== "all" && album !== albumFilter) visible = false;
+  //     if (positionFilter !== "all" && pos !== positionFilter) visible = false;
 
-      rowObj.row.style.display = visible ? "" : "none";
-    });
-  }
+  //     rowObj.row.style.display = visible ? "" : "none";
+  //   });
+  // }
 
   // ---------- Preferred position ----------
 
@@ -961,8 +932,8 @@ The arena diagram and the labels Thom 1 / Jonny / Thom 2 / Ed at the top of the 
   });
 
   document.getElementById("clearFavorites").addEventListener("click", clearAllFavorites);
-  document.getElementById("albumFilter").addEventListener("change", applyFilters);
-  document.getElementById("positionFilter").addEventListener("change", applyFilters);
+  // document.getElementById("albumFilter").addEventListener("change", applyFilters);
+  // document.getElementById("positionFilter").addEventListener("change", applyFilters);
 
   document.querySelectorAll("th[data-sort]").forEach(th => {
     th.addEventListener("click", () => {
