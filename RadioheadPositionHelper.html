@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radiohead 2025 – Position Helper</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 16px auto;
+      max-width: 960px;
+      background: #111;
+      color: #eee;
+    }
+    .page-header {
+      width: 100%;
+      margin: 0 0 16px 0;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .page-header img {
+      width: 100%;
+      max-width: 1920px; /* исходный размер */
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 4px 6px;
+      text-align: left;
+    }
+    th {
+      background: #222;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tr:nth-child(even) {
+      background: #181818;
+    }
+    tr:nth-child(odd) {
+      background: #141414;
+    }
+    .controls {
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #181818;
+      border-radius: 4px;
+      border: 1px solid #333;
+    }
+    .setlists label {
+      margin-right: 15px;
+    }
+    .btn {
+      padding: 6px 12px;
+      margin-top: 8px;
+      margin-right: 6px;
+      cursor: pointer;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #2e7dd1;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn.secondary {
+      background: #444;
+    }
+    .btn:disabled {
+      background: #555;
+      cursor: default;
+    }
+    .favorite-checkbox {
+      transform: scale(1.1);
+    }
+    .position-badge {
+      padding: 2px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #000;
+    }
+    .pos-thom1 { background: #7cd67c; }
+    .pos-thom2 { background: #7cb2d6; }
+    .pos-jonny { background: #f28b82; }
+    .pos-all { background: #e0e0e0; }
+    #preferredPosition {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    #scores {
+      margin-top: 4px;
+      font-size: 13px;
+    }
+    .filters {
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .filters label {
+      margin-right: 12px;
+    }
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+    th[data-sort] {
+      cursor: pointer;
+    }
+    th[data-sort]::after {
+      content: "";
+      margin-left: 4px;
+      font-size: 10px;
+      opacity: 0.6;
+    }
+    th[data-sort].sort-asc::after {
+      content: "▲";
+    }
+    th[data-sort].sort-desc::after {
+      content: "▼";
+    }
+
+    .setlist-help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 4px;
+      border-radius: 50%;
+      background: #444;
+      color: #fff;
+      font-size: 11px;
+      cursor: help;
+      position: relative;
+    }
+
+    .setlist-help::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 50%;
+      top: 120%;
+      transform: translateX(-50%);
+      white-space: pre-line;
+      background: rgba(0, 0, 0, 0.95);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      line-height: 1.3;
+      min-width: 170px;
+      max-width: 260px;
+      border: 1px solid #555;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease-out;
+      z-index: 5;
+    }
+
+    .setlist-help:hover::after,
+    .setlist-help:focus::after {
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 8px;
+        font-size: 14px;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      table {
+        font-size: 12px;
+      }
+      .btn {
+        display: inline-block;
+        margin-top: 6px;
+        margin-right: 4px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      .controls {
+        padding: 8px;
+      }
+      .filters {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .setlists label {
+        display: inline-block;
+        margin-right: 8px;
+        margin-bottom: 4px;
+      }
+
+      .arena-diagram img {
+    max-width: 100%;
+    min-width: 0;
+  }
+      
+    }
+    .arena-diagram {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.arena-diagram img {
+  max-width: 60%;     
+  min-width: 260px;   
+  height: auto;
+  display: inline-block;
+  border-radius: 6px;
+  border: 1px solid #333;
+}
+
+.arena-caption {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <img src="header.jpg" alt="Radiohead 2025 position helper">
+  </header>
+  <h1>Radiohead 2025 – Position Helper</h1>
+  <div class="arena-diagram">
+    <img src="image.jpg" alt="Arena sectors Thom 1, Jonny, Thom 2, Ed">
+    <p class="arena-caption">
+
+This tool helps fans figure out where to stand around the round stage on Radiohead’s 2025 tour to see as many favorite songs as possible from the best angle. It’s built around four main positions Thom moves between (Thom 1, Thom 2, Jonny, All Around), with each song having its own ideal side and not every song appearing at every show. Actually there is no perfect position for "All around" songs - Thom moves around the stage here and there all the time.
+The page brings all of that information together in one place and, taking the rotating setlists into account, shows in which part of the venue you have the best chance of fully enjoying the specific tracks that matter most to you.
+<br /><br />
+      To use this tool, first tick the setlists that have already been played in your city, then choose your favorite songs in the table (or quickly highlight tracks by stage position using the “Toggle favorites – Thom 1 / Thom 2 / Johnny / All Around” buttons). After that, click “Calculate preferred position”: the app will recalculate the chances of hearing each song on the remaining nights and show which position (Thom 1, Thom 2, Johnny or All Around) gives you the highest overall probability of seeing your favorite tracks as full performances.
+<br /><br />
+The arena diagram and the labels Thom 1 / Jonny / Thom 2 / Ed at the top of the page help you match that recommended position to the actual sectors in the venue, so you can decide where in the crowd you should aim to stand.
+    </p>
+  </div>
+
+  <div class="controls">
+    <h2>1. Setlists already played in this city</h2>
+    <div class="setlists">
+      <label>
+        <input type="checkbox" class="setlist-checkbox" value="A">
+        Setlist A
+        <span class="setlist-help" data-setlist-id="A">?</span>
+      </label>
+      <label>
+        <input type="checkbox" class="setlist-checkbox" value="B">
+        Setlist B
+        <span class="setlist-help" data-setlist-id="B">?</span>
+      </label>
+      <label>
+        <input type="checkbox" class="setlist-checkbox" value="C">
+        Setlist C
+        <span class="setlist-help" data-setlist-id="C">?</span>
+      </label>
+      <label>
+        <input type="checkbox" class="setlist-checkbox" value="D">
+        Setlist D
+        <span class="setlist-help" data-setlist-id="D">?</span>
+      </label>
+    </div>
+    <p style="font-size:12px; opacity:0.8;">
+      Tick the setlists that have already been played in your city (for example A on night 1, C on night 2, etc.).
+      Remaining probabilities are calculated only from the setlists that are still possible.
+    </p>
+
+    <h2>2. Favorite songs and quick selection</h2>
+    <p style="font-size:12px; opacity:0.8;">
+      Mark your favorite songs in the table below, or use the quick buttons to select songs by stage position.
+    </p>
+    <div>
+      <button class="btn secondary" data-select-pos="Thom 1">Toggle favorites – Thom 1</button>
+      <button class="btn secondary" data-select-pos="Thom 2">Toggle favorites – Thom 2</button>
+      <button class="btn secondary" data-select-pos="Jonny">Toggle favorites – Jonny</button>
+      <button class="btn secondary" data-select-pos="All Around">Toggle favorites – All Around</button>
+      <button class="btn secondary" id="clearFavorites">Clear all favorites</button>
+    </div>
+
+    <button class="btn" id="calculateBtn">Calculate preferred position</button>
+    <div id="preferredPosition"></div>
+    <div id="scores"></div>
+
+    <div class="filters">
+      <strong>Filters:</strong>
+      <label>
+        Album/Single:
+        <select id="albumFilter">
+          <option value="all">All releases</option>
+          <option value="The Bends">The Bends</option>
+          <option value="OK Computer">OK Computer</option>
+          <option value="Kid A / Amnesiac">Kid A / Amnesiac</option>
+          <option value="Hail to the Thief">Hail to the Thief</option>
+          <option value="In Rainbows">In Rainbows</option>
+          <option value="The King of Limbs">The King of Limbs</option>
+          <option value="A Moon Shaped Pool">A Moon Shaped Pool</option>
+          <option value="The Daily Mail / Staircase">The Daily Mail / Staircase</option>
+        </select>
+      </label>
+      <label>
+        Position:
+        <select id="positionFilter">
+          <option value="all">All positions</option>
+          <option value="Thom 1">Thom 1</option>
+          <option value="Thom 2">Thom 2</option>
+          <option value="Jonny">Jonny</option>
+          <option value="All Around">All Around</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <h2>3. Songs, positions and probabilities</h2>
+  <p class="arena-caption">
+        Click column titles to sort songs by Album, Position, Probabilities and Appearances
+      </p>
+  <div class="table-wrapper">
+    <table id="songsTable">
+      <thead>
+        <tr>
+          <th>Fav</th>
+          <th data-sort="song">Song</th>
+          <th data-sort="album">Album</th>
+          <th data-sort="position">Ideal position</th>
+          <th data-sort="baseProb">Base probability</th>
+          <th data-sort="currentProb">Current probability</th>
+          <th data-sort="setlists">Appears in setlists</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+  // ---------- Data ----------
+
+  const setlists = {
+    A: [
+      "Let Down",
+      "2 + 2 = 5",
+      "Sit Down. Stand Up",
+      "Bloom",
+      "Lucky",
+      "Ful Stop",
+      "The Gloaming",
+      "Myxomatosis",
+      "No Surprises",
+      "Videotape",
+      "Weird Fishes/Arpeggi",
+      "Everything in Its Right Place",
+      "15 Step",
+      "The National Anthem",
+      "Daydreaming",
+      "A Wolf at the Door",
+      "Bodysnatchers",
+      "Idioteque",
+      "Fake Plastic Trees",
+      "Subterranean Homesick Alien",
+      "Paranoid Android",
+      "How to Disappear Completely",
+      "You and Whose Army?",
+      "There There",
+      "Karma Police"
+    ],
+    B: [
+      "2 + 2 = 5",
+      "The Bends",
+      "Jigsaw Falling Into Place",
+      "All I Need",
+      "Ful Stop",
+      "Nude",
+      "Reckoner",
+      "Airbag",
+      "Separator",
+      "Pyramid Song",
+      "You and Whose Army?",
+      "Idioteque",
+      "Bodysnatchers",
+      "(Nice Dream)",
+      "There There",
+      "Myxomatosis",
+      "Exit Music (for a Film)",
+      "Street Spirit",
+      "Let Down",
+      "Weird Fishes/Arpeggi",
+      "Planet Telex",
+      "Present Tense",
+      "The Daily Mail",
+      "Paranoid Android",
+      "Everything in Its Right Place"
+    ],
+    C: [
+      "2 + 2 = 5",
+      "Airbag",
+      "Jigsaw Falling Into Place",
+      "All I Need",
+      "Ful Stop",
+      "Nude",
+      "Reckoner",
+      "The Bends",
+      "Separator",
+      "Pyramid Song",
+      "You and Whose Army?",
+      "Idioteque",
+      "Myxomatosis",
+      "No Surprises",
+      "Optimistic",
+      "There There",
+      "Exit Music (for a Film)",
+      "Street Spirit",
+      "Let Down",
+      "Weird Fishes/Arpeggi",
+      "(Nice Dream)",
+      "Present Tense",
+      "The Daily Mail",
+      "Paranoid Android",
+      "Everything in Its Right Place"
+    ],
+    D: [
+      "Planet Telex",
+      "2 + 2 = 5",
+      "Sit Down. Stand Up",
+      "Bloom",
+      "Lucky",
+      "Ful Stop",
+      "The Gloaming",
+      "There There",
+      "No Surprises",
+      "Videotape",
+      "Weird Fishes/Arpeggi",
+      "Everything in Its Right Place",
+      "15 Step",
+      "The National Anthem",
+      "Daydreaming",
+      "Subterranean Homesick Alien",
+      "Bodysnatchers",
+      "Idioteque",
+      "Fake Plastic Trees",
+      "Let Down",
+      "Paranoid Android",
+      "You and Whose Army?",
+      "A Wolf at the Door",
+      "Just",
+      "Karma Police"
+    ]
+  };
+
+  // Tooltip texts (Main set + Encore).
+  const setlistDescriptions = {
+    A:
+      "Main set:\n" +
+      "Let Down\n" +
+      "2 + 2 = 5\n" +
+      "Sit Down. Stand Up\n" +
+      "Bloom\n" +
+      "Lucky\n" +
+      "Ful Stop\n" +
+      "The Gloaming\n" +
+      "Myxomatosis\n" +
+      "No Surprises\n" +
+      "Videotape\n" +
+      "Weird Fishes/Arpeggi\n" +
+      "Everything in Its Right Place\n" +
+      "15 Step\n" +
+      "The National Anthem\n" +
+      "Daydreaming\n" +
+      "A Wolf at the Door\n" +
+      "Bodysnatchers\n" +
+      "Idioteque\n" +
+      "\nEncore:\n" +
+      "Fake Plastic Trees\n" +
+      "Subterranean Homesick Alien\n" +
+      "Paranoid Android\n" +
+      "How to Disappear Completely\n" +
+      "You and Whose Army?\n" +
+      "There There\n" +
+      "Karma Police",
+    B:
+      "Main set:\n" +
+      "2 + 2 = 5\n" +
+      "The Bends\n" +
+      "Jigsaw Falling Into Place\n" +
+      "All I Need\n" +
+      "Ful Stop\n" +
+      "Nude\n" +
+      "Reckoner\n" +
+      "Airbag\n" +
+      "Separator\n" +
+      "Pyramid Song\n" +
+      "You and Whose Army?\n" +
+      "Idioteque\n" +
+      "Bodysnatchers\n" +
+      "(Nice Dream)\n" +
+      "There There\n" +
+      "Myxomatosis\n" +
+      "Exit Music (for a Film)\n" +
+      "Street Spirit\n" +
+      "\nEncore:\n" +
+      "Let Down\n" +
+      "Weird Fishes/Arpeggi\n" +
+      "Planet Telex\n" +
+      "Present Tense\n" +
+      "The Daily Mail\n" +
+      "Paranoid Android\n" +
+      "Everything in Its Right Place",
+    C:
+      "Main set:\n" +
+      "2 + 2 = 5\n" +
+      "Airbag\n" +
+      "Jigsaw Falling Into Place\n" +
+      "All I Need\n" +
+      "Ful Stop\n" +
+      "Nude\n" +
+      "Reckoner\n" +
+      "The Bends\n" +
+      "Separator\n" +
+      "Pyramid Song\n" +
+      "You and Whose Army?\n" +
+      "Idioteque\n" +
+      "Myxomatosis\n" +
+      "No Surprises\n" +
+      "Optimistic\n" +
+      "There There\n" +
+      "Exit Music (for a Film)\n" +
+      "Street Spirit\n" +
+      "\nEncore:\n" +
+      "Let Down\n" +
+      "Weird Fishes/Arpeggi\n" +
+      "(Nice Dream)\n" +
+      "Present Tense\n" +
+      "The Daily Mail\n" +
+      "Paranoid Android\n" +
+      "Everything in Its Right Place",
+    D:
+      "Main set:\n" +
+      "Planet Telex\n" +
+      "2 + 2 = 5\n" +
+      "Sit Down. Stand Up\n" +
+      "Bloom\n" +
+      "Lucky\n" +
+      "Ful Stop\n" +
+      "The Gloaming\n" +
+      "There There\n" +
+      "No Surprises\n" +
+      "Videotape\n" +
+      "Weird Fishes/Arpeggi\n" +
+      "Everything in Its Right Place\n" +
+      "15 Step\n" +
+      "The National Anthem\n" +
+      "Daydreaming\n" +
+      "Subterranean Homesick Alien\n" +
+      "Bodysnatchers\n" +
+      "Idioteque\n" +
+      "\nEncore:\n" +
+      "Fake Plastic Trees\n" +
+      "Let Down\n" +
+      "Paranoid Android\n" +
+      "You and Whose Army?\n" +
+      "A Wolf at the Door\n" +
+      "Just\n" +
+      "Karma Police"
+  };
+
+  const songPositions = {
+    "Fake Plastic Trees": "Thom 1",
+    "Planet Telex": "Thom 1",
+    "The Bends": "Thom 1",
+    "Street Spirit": "Thom 1",
+    "(Nice Dream)": "Thom 1",
+    "Just": "Thom 1",
+    "Let Down": "Thom 1",
+    "Airbag": "Thom 1",
+    "Exit Music (for a Film)": "Thom 1",
+    "The National Anthem": "Thom 1",
+    "Optimistic": "Thom 1",
+    "There There": "Thom 1",
+    "2 + 2 = 5": "Thom 1",
+    "Sit Down. Stand Up": "Thom 1",
+    "Bodysnatchers": "Thom 1",
+    "Weird Fishes/Arpeggi": "Thom 1",
+    "Jigsaw Falling Into Place": "Thom 1",
+    "Reckoner": "Thom 1",
+    "Bloom": "Thom 1",
+    "Separator": "Thom 1",
+    "Present Tense": "Thom 1",
+    "Lucky": "Thom 1",
+
+    "Paranoid Android": "Thom 2",
+    "No Surprises": "Thom 2",
+    "Karma Police": "Thom 2",
+    "How to Disappear Completely": "Thom 2",
+    "You and Whose Army?": "Thom 2",
+    "Pyramid Song": "Thom 2",
+    "Videotape": "Thom 2",
+    "All I Need": "Thom 2",
+    "Nude": "Thom 2",
+    "The Daily Mail": "Thom 2",
+    "Ful Stop": "Thom 2",
+    "Daydreaming": "Thom 2",
+    "The Gloaming": "Thom 2",
+    "15 Step": "Thom 2",
+
+    "Subterranean Homesick Alien": "Jonny",
+    "Everything in Its Right Place": "Jonny",
+
+    "Idioteque": "All Around",
+    "Myxomatosis": "All Around",
+    "A Wolf at the Door": "All Around"
+  };
+
+  const songAlbum = {
+    "Planet Telex": "The Bends",
+    "The Bends": "The Bends",
+    "Just": "The Bends",
+    "Street Spirit": "The Bends",
+    "(Nice Dream)": "The Bends",
+    "Fake Plastic Trees": "The Bends",
+
+    "Airbag": "OK Computer",
+    "Exit Music (for a Film)": "OK Computer",
+    "Paranoid Android": "OK Computer",
+    "No Surprises": "OK Computer",
+    "Lucky": "OK Computer",
+    "Let Down": "OK Computer",
+    "Karma Police": "OK Computer",
+    "Subterranean Homesick Alien": "OK Computer",
+
+    "The National Anthem": "Kid A / Amnesiac",
+    "How to Disappear Completely": "Kid A / Amnesiac",
+    "Optimistic": "Kid A / Amnesiac",
+    "Pyramid Song": "Kid A / Amnesiac",
+    "Idioteque": "Kid A / Amnesiac",
+    "Everything in Its Right Place": "Kid A / Amnesiac",
+    "You and Whose Army?": "Kid A / Amnesiac",
+
+    "2 + 2 = 5": "Hail to the Thief",
+    "Sit Down. Stand Up": "Hail to the Thief",
+    "There There": "Hail to the Thief",
+    "Myxomatosis": "Hail to the Thief",
+    "A Wolf at the Door": "Hail to the Thief",
+    "The Gloaming" : "Hail to the Thief",
+
+    "15 Step": "In Rainbows",
+    "Bodysnatchers": "In Rainbows",
+    "All I Need": "In Rainbows",
+    "Weird Fishes/Arpeggi": "In Rainbows",
+    "Jigsaw Falling Into Place": "In Rainbows",
+    "Nude": "In Rainbows",
+    "Reckoner": "In Rainbows",
+    "Videotape": "In Rainbows",
+
+    "Bloom": "The King of Limbs",
+    "Separator": "The King of Limbs",
+
+    "Daydreaming": "A Moon Shaped Pool",
+    "Present Tense": "A Moon Shaped Pool",
+    "Ful Stop": "A Moon Shaped Pool",
+
+    "The Daily Mail": "The Daily Mail / Staircase"
+  };
+
+  // ---------- Derived data ----------
+
+  const allSongsSet = new Set();
+  Object.values(setlists).forEach(list => list.forEach(s => allSongsSet.add(s)));
+  let allSongs = Array.from(allSongsSet);
+
+  const songToSetlists = {};
+  for (const [key, songs] of Object.entries(setlists)) {
+    songs.forEach(song => {
+      if (!songToSetlists[song]) songToSetlists[song] = [];
+      songToSetlists[song].push(key);
+    });
+  }
+
+  const TOTAL_SETLISTS = Object.keys(setlists).length;
+
+  function computeBaseProbability(song) {
+    const count = (songToSetlists[song] || []).length;
+    return count / TOTAL_SETLISTS;
+  }
+
+  function computeCurrentProbability(song, remainingSetlists) {
+    if (remainingSetlists.length === 0) return 0;
+    const appearIn = songToSetlists[song] || [];
+    const count = appearIn.filter(s => remainingSetlists.includes(s)).length;
+    return count / remainingSetlists.length;
+  }
+
+  // ---------- Table + sorting ----------
+
+  const tbody = document.querySelector("#songsTable tbody");
+  const songRows = {};
+  let sortState = { key: "song", direction: "asc" };
+
+  function getRemainingSetlists() {
+    const playedCheckboxes = document.querySelectorAll(".setlist-checkbox");
+    const played = [];
+    playedCheckboxes.forEach(cb => {
+      if (cb.checked) played.push(cb.value);
+    });
+    return Object.keys(setlists).filter(id => !played.includes(id));
+  }
+
+  function buildSongRecord(song) {
+    const album = songAlbum[song] || "Singles / other";
+    const position = songPositions[song] || "Unknown";
+    const baseProb = computeBaseProbability(song);
+    const currentProb = computeCurrentProbability(song, getRemainingSetlists());
+    const appears = (songToSetlists[song] || []).join(", ");
+    return { song, album, position, baseProb, currentProb, appears };
+  }
+
+  function sortSongs() {
+    const key = sortState.key;
+    const dir = sortState.direction === "asc" ? 1 : -1;
+
+    allSongs.sort((a, b) => {
+      const recA = buildSongRecord(a);
+      const recB = buildSongRecord(b);
+      let valA, valB;
+
+      if (key === "song") {
+        valA = recA.song.toLowerCase();
+        valB = recB.song.toLowerCase();
+      } else if (key === "album") {
+        valA = recA.album.toLowerCase();
+        valB = recB.album.toLowerCase();
+      } else if (key === "position") {
+        valA = recA.position.toLowerCase();
+        valB = recB.position.toLowerCase();
+      } else if (key === "baseProb") {
+        valA = recA.baseProb;
+        valB = recB.baseProb;
+      } else if (key === "currentProb") {
+        valA = recA.currentProb;
+        valB = recB.currentProb;
+      } else if (key === "setlists") {
+        valA = recA.appears.toLowerCase();
+        valB = recB.appears.toLowerCase();
+      } else {
+        valA = recA.song.toLowerCase();
+        valB = recB.song.toLowerCase();
+      }
+
+      if (valA < valB) return -1 * dir;
+      if (valA > valB) return 1 * dir;
+      return 0;
+    });
+  }
+
+  function clearSortIndicators() {
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.classList.remove("sort-asc", "sort-desc");
+    });
+  }
+
+  function applySortIndicator() {
+    const th = document.querySelector(`th[data-sort="${sortState.key}"]`);
+    if (!th) return;
+    th.classList.add(sortState.direction === "asc" ? "sort-asc" : "sort-desc");
+  }
+
+  function renderTable() {
+    sortSongs();
+    tbody.innerHTML = "";
+    const remaining = getRemainingSetlists();
+
+    allSongs.forEach(song => {
+      const album = songAlbum[song] || "Singles / other";
+      const position = songPositions[song] || "Unknown";
+      const baseProb = computeBaseProbability(song);
+      const currentProb = computeCurrentProbability(song, remaining);
+      const appears = (songToSetlists[song] || []).join(", ");
+
+      const tr = document.createElement("tr");
+
+      const favTd = document.createElement("td");
+      const favCheckbox = document.createElement("input");
+      favCheckbox.type = "checkbox";
+      favCheckbox.className = "favorite-checkbox";
+      favTd.appendChild(favCheckbox);
+      tr.appendChild(favTd);
+
+      const songTd = document.createElement("td");
+      songTd.textContent = song;
+      tr.appendChild(songTd);
+
+      const albumTd = document.createElement("td");
+      albumTd.textContent = album;
+      tr.appendChild(albumTd);
+
+      const posTd = document.createElement("td");
+      const span = document.createElement("span");
+      span.textContent = position;
+      if (position === "Thom 1") span.className = "position-badge pos-thom1";
+      else if (position === "Thom 2") span.className = "position-badge pos-thom2";
+      else if (position === "Jonny") span.className = "position-badge pos-jonny";
+      else if (position === "All Around") span.className = "position-badge pos-all";
+      posTd.appendChild(span);
+      tr.appendChild(posTd);
+
+      const baseProbTd = document.createElement("td");
+      baseProbTd.textContent = (baseProb * 100).toFixed(0) + " %";
+      tr.appendChild(baseProbTd);
+
+      const currentProbTd = document.createElement("td");
+      currentProbTd.textContent = (currentProb * 100).toFixed(0) + " %";
+      tr.appendChild(currentProbTd);
+
+      const appearTd = document.createElement("td");
+      appearTd.textContent = appears;
+      tr.appendChild(appearTd);
+
+      tbody.appendChild(tr);
+
+      songRows[song] = {
+        row: tr,
+        favCheckbox,
+        currentProbCell: currentProbTd
+      };
+    });
+
+    applyFilters();
+    clearSortIndicators();
+    applySortIndicator();
+  }
+
+  function updateProbabilities() {
+    const remaining = getRemainingSetlists();
+    allSongs.forEach(song => {
+      const prob = computeCurrentProbability(song, remaining);
+      if (songRows[song]) {
+        songRows[song].currentProbCell.textContent = (prob * 100).toFixed(0) + " %";
+      }
+    });
+  }
+
+  // ---------- Filters ----------
+
+  function applyFilters() {
+    const albumFilter = document.getElementById("albumFilter").value;
+    const positionFilter = document.getElementById("positionFilter").value;
+
+    allSongs.forEach(song => {
+      const rowObj = songRows[song];
+      if (!rowObj) return;
+      const album = songAlbum[song] || "Singles / other";
+      const pos = songPositions[song] || "Unknown";
+
+      let visible = true;
+      if (albumFilter !== "all" && album !== albumFilter) visible = false;
+      if (positionFilter !== "all" && pos !== positionFilter) visible = false;
+
+      rowObj.row.style.display = visible ? "" : "none";
+    });
+  }
+
+  // ---------- Preferred position ----------
+
+  function calculatePreferredPosition() {
+    const remaining = getRemainingSetlists();
+    if (remaining.length === 0) {
+      document.getElementById("preferredPosition").textContent =
+        "All 4 setlists have already been played in this city – chances for rare songs are essentially zero.";
+      document.getElementById("scores").textContent = "";
+      return;
+    }
+
+    const positions = ["Thom 1", "Thom 2", "Jonny", "All Around"];
+    const scores = { "Thom 1": 0, "Thom 2": 0, "Jonny": 0, "All Around": 0 };
+    let anyFavorite = false;
+
+    allSongs.forEach(song => {
+      const row = songRows[song];
+      if (!row || !row.favCheckbox.checked) return;
+      anyFavorite = true;
+      const pos = songPositions[song];
+      if (!pos) return;
+      const p = computeCurrentProbability(song, remaining);
+      scores[pos] += p;
+    });
+
+    if (!anyFavorite) {
+      document.getElementById("preferredPosition").textContent =
+        "Select at least one favorite song first.";
+      document.getElementById("scores").textContent = "";
+      return;
+    }
+
+    let bestPos = null;
+    let bestScore = -1;
+    positions.forEach(pos => {
+      if (scores[pos] > bestScore) {
+        bestScore = scores[pos];
+        bestPos = pos;
+      }
+    });
+
+    document.getElementById("preferredPosition").textContent =
+      "Preferred position: " + bestPos +
+      " (expected number of full‑performance favorites ≈ " + bestScore.toFixed(2) + ")";
+    document.getElementById("scores").textContent =
+      "Scores – Thom 1: " + scores["Thom 1"].toFixed(2) +
+      ", Thom 2: " + scores["Thom 2"].toFixed(2) +
+      ", Jonny: " + scores["Jonny"].toFixed(2) +
+      ", All Around: " + scores["All Around"].toFixed(2);
+  }
+
+  // ---------- Favorites helpers ----------
+
+  function toggleFavoritesByPosition(position) {
+    allSongs.forEach(song => {
+      if (songPositions[song] === position && songRows[song]) {
+        const cb = songRows[song].favCheckbox;
+        cb.checked = !cb.checked;
+      }
+    });
+  }
+
+  function clearAllFavorites() {
+    allSongs.forEach(song => {
+      if (songRows[song]) {
+        songRows[song].favCheckbox.checked = false;
+      }
+    });
+  }
+
+  // ---------- Event listeners ----------
+
+  document.getElementById("calculateBtn").addEventListener("click", calculatePreferredPosition);
+  document.querySelectorAll(".setlist-checkbox").forEach(cb => {
+    cb.addEventListener("change", () => {
+      updateProbabilities();
+    });
+  });
+
+  document.querySelectorAll("button[data-select-pos]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pos = btn.getAttribute("data-select-pos");
+      toggleFavoritesByPosition(pos);
+    });
+  });
+
+  document.getElementById("clearFavorites").addEventListener("click", clearAllFavorites);
+  document.getElementById("albumFilter").addEventListener("change", applyFilters);
+  document.getElementById("positionFilter").addEventListener("change", applyFilters);
+
+  document.querySelectorAll("th[data-sort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.getAttribute("data-sort");
+      if (sortState.key === key) {
+        sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+      } else {
+        sortState.key = key;
+        sortState.direction = "asc";
+      }
+      renderTable();
+    });
+  });
+
+  // Attach custom tooltips to "?" icons.
+  document.querySelectorAll(".setlist-help").forEach(span => {
+    const id = span.getAttribute("data-setlist-id");
+    if (setlistDescriptions[id]) {
+      span.setAttribute("data-tooltip", setlistDescriptions[id]);
+      span.setAttribute("tabindex", "0");
+    }
+  });
+
+  // Initial render.
+  renderTable();
+</script>
+
+</body>
+</html>
